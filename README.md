@@ -1,59 +1,193 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Laravel 12 Wallet System Project
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+— About This Project
 
-## About Laravel
+This project is a simple but secure Wallet Gift Transfer System built using Laravel 12 with Breeze Authentication (Blade + Tailwind).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+The goal of this project was to understand how real money-transfer systems handle:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+User authentication
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Balance management
 
-## Learning Laravel
+Secure transactions
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Race condition prevention
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Proper database locking
 
-## Laravel Sponsors
+It focuses heavily on backend transaction safety and preventing double spending.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### Premium Partners
+What This System Can Do
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+• Users can register and log in
+• A wallet is automatically created for each user
+• Each user starts with a default balance of 1000
+• Users can send money (gift) to other users
+• Users can see their last 10 transactions
+• The system prevents race conditions and double spending
 
-## Contributing
+This is designed to simulate a simplified fintech-style wallet flow.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## Code of Conduct
+Main Features
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Authentication
+Laravel Breeze is used for authentication.
+It includes Login, Register, Logout and session handling.
 
-## Security Vulnerabilities
+Wallet System
+Every user gets a wallet automatically when they register.
+The wallet balance is securely updated during transactions.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Gift Transfer Logic
+Users can send money to another user.
+The system ensures:
 
-## License
+You cannot send money to yourself
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The amount must be valid
+
+The sender has sufficient balance
+
+The transfer happens safely inside a database transaction
+
+Row-level locking prevents multiple simultaneous deductions
+
+Transaction History
+The last 10 transactions are displayed on the dashboard.
+Sent transactions appear in red.
+Received transactions appear in green.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Security Implementation
+
+This project focuses strongly on preventing double spending.
+
+Database Transactions
+The transfer logic runs inside:
+
+DB::beginTransaction()
+DB::commit()
+DB::rollBack()
+
+This ensures the entire transfer either succeeds completely or fails completely.
+
+Row-Level Locking
+The wallet rows are locked using lockForUpdate() before modifying balances.
+
+If two transfer requests hit at the same time:
+
+The first one locks the wallet
+
+The second one waits
+
+After the first completes, the second re-checks the balance
+
+This prevents race conditions.
+
+Validation
+
+Receiver must exist
+
+Sender cannot send to themselves
+
+Amount must be positive
+
+Balance must be sufficient
+
+Error Handling
+All transfer logic is wrapped in try-catch blocks.
+Errors are logged properly.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Database Structure
+
+Users Table
+Default Laravel users table.
+
+Wallets Table
+
+id
+
+user_id
+
+balance
+
+timestamps
+
+Transactions Table
+
+id
+
+sender_id
+
+receiver_id
+
+amount
+
+reference_id (unique)
+
+status
+
+timestamps
+
+Indexes are added for better performance.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Test Users
+
+For quick testing, two users are already available:
+
+User 1
+Email: zaid.iqbal.562@gmail.com
+
+Password: Zaidiqbal@111
+
+User 2
+Email: testuser@gmail.com
+
+Password: Zaidiqbal@111
+
+You can test like this:
+
+Login as User 1
+
+Send a gift to User 2
+
+Logout
+
+Login as User 2
+
+Verify updated balance and transaction history
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+How To Run The Project
+
+Step 1 – Install dependencies
+
+composer install
+npm install
+npm run dev
+
+Step 2 – Configure environment
+
+Update the .env file with your database details.
+
+Step 3 – Run migrations
+
+php artisan migrate
+
+Step 4 – Start the server
+
+php artisan serve
+
+Open in browser:
+http://127.0.0.1:8000
